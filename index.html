@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intro to AI &amp; CS — Student Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f5f2eb;
+    --surface:   #fdfcf8;
+    --surface2:  #f0ede4;
+    --border:    #d8d3c8;
+    --border2:   #c4bfb2;
+    --text:      #1c1a16;
+    --text2:     #5a5649;
+    --text3:     #8c8778;
+    --accent:    #1d6b52;
+    --accent-bg: #e3f2ec;
+    --accent-dk: #124435;
+    --warn:      #b04a1a;
+    --warn-bg:   #faeee7;
+    --radius:    10px;
+    --radius-lg: 16px;
+    --shadow:    0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+    --font-head: 'Playfair Display', Georgia, serif;
+    --font-body: 'Instrument Sans', system-ui, sans-serif;
+    --transition: 0.18s ease;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .page-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* ── Header / Hero ── */
+  .hero {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-bg);
+    color: var(--accent-dk);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  /* ── Auto-save badge ── */
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+    padding: 5px 12px;
+    background: var(--surface2);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .save-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    margin: 28px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .progress-track {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 5px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+  }
+  .section-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .sec-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text3);
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .sec-pill:hover  { border-color: var(--accent); color: var(--accent); }
+  .sec-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .sec-pill.done   { background: var(--accent-bg); color: var(--accent-dk); border-color: var(--accent-bg); }
+
+  /* ── Section Card ── */
+  .section {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    animation: fadeUp .3s ease both;
+  }
+  @media (max-width: 600px) {
+    .section { padding: 24px 20px; }
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-dk);
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(29,107,82,.2);
+  }
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* ── Question ── */
+  .q { margin-bottom: 28px; }
+  .q:last-of-type { margin-bottom: 0; }
+  .q-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .q-label span.opt {
+    font-weight: 400;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .q-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  /* ── Text inputs ── */
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    resize: vertical;
+    min-height: 96px;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29,107,82,.12);
+  }
+  textarea::placeholder { color: var(--text3); }
+
+  input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29,107,82,.12);
+  }
+
+  /* ── Radio / Checkbox groups ── */
+  .radio-group, .check-group { display: flex; flex-direction: column; gap: 7px; }
+  .opt-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background var(--transition), border-color var(--transition);
+    background: var(--surface);
+    color: var(--text);
+    user-select: none;
+  }
+  .opt-item:hover { background: var(--surface2); border-color: var(--border2); }
+  .opt-item.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent-dk);
+  }
+  .opt-item input { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+
+  /* ── Likert table ── */
+  .likert-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.likert {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 480px;
+  }
+  .likert thead th {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-align: center;
+    padding: 0 4px 10px;
+    white-space: nowrap;
+  }
+  .likert thead th:first-child { text-align: left; width: 44%; }
+  .likert tbody tr { border-top: 1px solid var(--border); }
+  .likert tbody tr:hover td { background: var(--surface2); }
+  .likert td {
+    padding: 9px 4px;
+    text-align: center;
+    color: var(--text);
+  }
+  .likert td:first-child {
+    text-align: left;
+    font-size: 13px;
+    padding-right: 14px;
+    line-height: 1.4;
+  }
+  .likert td strong { font-weight: 500; }
+  .likert input[type="radio"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  /* ── Tag picker ── */
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    padding: 7px 15px;
+    border-radius: 30px;
+    border: 1px solid var(--border2);
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+    user-select: none;
+  }
+  .tag:hover { background: var(--surface2); border-color: var(--accent); }
+  .tag.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent-dk);
+    font-weight: 500;
+  }
+
+  /* ── Drag-to-rank ── */
+  .rank-group { display: flex; flex-direction: column; gap: 7px; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: grab;
+    font-size: 14px;
+    transition: box-shadow var(--transition), border-color var(--transition);
+    user-select: none;
+  }
+  .rank-row:active { cursor: grabbing; }
+  .rank-row.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,107,82,.12); }
+  .rank-handle { color: var(--text3); font-size: 16px; cursor: grab; flex-shrink: 0; }
+  .rank-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-dk);
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── Slider ── */
+  .slider-outer { margin-top: 8px; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+  }
+  .slider-val {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 28px;
+    text-align: center;
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 5px;
+    padding: 0 2px;
+  }
+
+  /* ── Navigation buttons ── */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 10px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    transition: background var(--transition), transform var(--transition), color var(--transition);
+    letter-spacing: .01em;
+  }
+  .btn:hover { background: var(--surface2); color: var(--text); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(29,107,82,.25);
+  }
+  .btn.primary:hover { background: var(--accent-dk); box-shadow: 0 4px 14px rgba(29,107,82,.3); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-ghost { border: none; background: none; padding: 10px 0; }
+
+  /* ── Thank-you screen ── */
+  .thankyou { display: none; }
+  .thankyou.active { display: block; }
+  .ty-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 56px 40px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .ty-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    border: 2px solid rgba(29,107,82,.2);
+  }
+  .ty-icon svg { width: 32px; height: 32px; stroke: var(--accent); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ty-card h2 {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .ty-card p {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 440px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+  }
+  .ty-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn.export {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    padding: 12px 28px;
+    font-size: 15px;
+    box-shadow: 0 2px 10px rgba(29,107,82,.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn.export:hover { background: var(--accent-dk); }
+  .btn.export svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.restart { font-size: 14px; }
+  .resume-banner {
+    display: none;
+    background: var(--warn-bg);
+    border: 1px solid #e5b99b;
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--warn);
+    margin-bottom: 20px;
+    align-items: center;
+    gap: 10px;
+  }
+  .resume-banner.show { display: flex; }
+  .resume-banner strong { font-weight: 500; }
+
+  /* ── Footer ── */
+  .footer-note {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.7;
+  }
+
+  /* ── Utilities ── */
+  .hidden { display: none !important; }
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ══ HERO ══ -->
+  <header class="hero">
+    <div class="hero-eyebrow">Course Intake Survey</div>
+    <h1>Intro to <em>AI &amp; Computer Science</em></h1>
+    <p class="hero-sub">
+      Help us shape this course around you. There are no right or wrong answers — just share what you know,
+      what you think, and what you hope to learn. Your responses are saved automatically in your browser.
+    </p>
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+      <span class="save-badge"><span class="save-dot"></span> Auto-saving to your browser</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="prog-text">Section 1 of 7</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="section-pills" id="sec-pills"></div>
+    </div>
+  </header>
+
+  <!-- Resume banner -->
+  <div class="resume-banner" id="resume-banner">
+    <strong>Welcome back!</strong>&nbsp; We found your saved progress. Your answers have been restored.
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 — ABOUT YOU
+  ══════════════════════════════════════ -->
+  <section class="section active" id="sec-0" data-title="About You">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">About You</div>
+        <div class="section-desc">Quick background — totally anonymous. This helps us understand our class as a whole.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What grade are you in?</div>
+      <div class="radio-group" id="rg-grade">
+        <label class="opt-item"><input type="radio" name="grade" value="9th grade"> 9th grade</label>
+        <label class="opt-item"><input type="radio" name="grade" value="10th grade"> 10th grade</label>
+        <label class="opt-item"><input type="radio" name="grade" value="11th grade"> 11th grade</label>
+        <label class="opt-item"><input type="radio" name="grade" value="12th grade"> 12th grade</label>
+        <label class="opt-item"><input type="radio" name="grade" value="Other / Not listed"> Other / Not listed</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Why did you choose this course? <span class="opt">(select all that apply)</span></div>
+      <div class="check-group">
+        <label class="opt-item"><input type="checkbox" data-group="why"> I'm curious about AI and how it works</label>
+        <label class="opt-item"><input type="checkbox" data-group="why"> I want to learn Python programming</label>
+        <label class="opt-item"><input type="checkbox" data-group="why"> It's required for graduation or a program</label>
+        <label class="opt-item"><input type="checkbox" data-group="why"> A friend, teacher, or parent recommended it</label>
+        <label class="opt-item"><input type="checkbox" data-group="why"> I want a career in tech or AI</label>
+        <label class="opt-item"><input type="checkbox" data-group="why"> I just wanted to try something new</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What's the first word or phrase that comes to mind when you hear "Artificial Intelligence"?</div>
+      <input type="text" id="q-ai-word" placeholder="Just type whatever pops into your head…" maxlength="120">
+    </div>
+
+    <div class="q">
+      <div class="q-label">Have you ever used an AI tool before (like ChatGPT, Copilot, or an image generator)?</div>
+      <div class="radio-group" id="rg-used-ai">
+        <label class="opt-item"><input type="radio" name="used-ai" value="Yes, regularly"> Yes, I use AI tools regularly</label>
+        <label class="opt-item"><input type="radio" name="used-ai" value="Yes, a few times"> Yes, I've tried a few</label>
+        <label class="opt-item"><input type="radio" name="used-ai" value="Once or twice"> Only once or twice</label>
+        <label class="opt-item"><input type="radio" name="used-ai" value="No"> No, I haven't used any</label>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn primary" onclick="goTo(1)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 — WHAT YOU KNOW ABOUT AI
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-1" data-title="AI Knowledge">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">What You Know About AI</div>
+        <div class="section-desc">Rate your confidence honestly — this helps us meet you where you are, not where you think you should be.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Overall, how would you rate your knowledge of AI right now?</div>
+      <div class="slider-outer">
+        <div class="slider-row">
+          <input type="range" min="1" max="5" value="1" step="1" id="sl-ai-know" oninput="syncSlider('sl-ai-know','sv-ai-know')">
+          <span class="slider-val" id="sv-ai-know">1</span>
+        </div>
+        <div class="slider-labels"><span>None at all</span><span>Some basics</span><span>Pretty solid</span><span>Advanced</span><span>Expert</span></div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Rate your familiarity with each AI concept:</div>
+      <div class="q-sub">1 = Never heard of it &nbsp;·&nbsp; 3 = Heard of it, not sure how it works &nbsp;·&nbsp; 5 = I could explain it clearly</div>
+      <div class="likert-wrap">
+        <table class="likert" id="lt-ai-concepts">
+          <thead><tr><th>Concept</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td>Machine learning</td><td><input type="radio" name="lk-ml"></td><td><input type="radio" name="lk-ml"></td><td><input type="radio" name="lk-ml"></td><td><input type="radio" name="lk-ml"></td><td><input type="radio" name="lk-ml"></td></tr>
+            <tr><td>Neural networks</td><td><input type="radio" name="lk-nn"></td><td><input type="radio" name="lk-nn"></td><td><input type="radio" name="lk-nn"></td><td><input type="radio" name="lk-nn"></td><td><input type="radio" name="lk-nn"></td></tr>
+            <tr><td>Training data &amp; datasets</td><td><input type="radio" name="lk-td"></td><td><input type="radio" name="lk-td"></td><td><input type="radio" name="lk-td"></td><td><input type="radio" name="lk-td"></td><td><input type="radio" name="lk-td"></td></tr>
+            <tr><td>AI bias and fairness</td><td><input type="radio" name="lk-bias"></td><td><input type="radio" name="lk-bias"></td><td><input type="radio" name="lk-bias"></td><td><input type="radio" name="lk-bias"></td><td><input type="radio" name="lk-bias"></td></tr>
+            <tr><td>Large language models (LLMs)</td><td><input type="radio" name="lk-llm"></td><td><input type="radio" name="lk-llm"></td><td><input type="radio" name="lk-llm"></td><td><input type="radio" name="lk-llm"></td><td><input type="radio" name="lk-llm"></td></tr>
+            <tr><td>Computer vision / image recognition</td><td><input type="radio" name="lk-cv"></td><td><input type="radio" name="lk-cv"></td><td><input type="radio" name="lk-cv"></td><td><input type="radio" name="lk-cv"></td><td><input type="radio" name="lk-cv"></td></tr>
+            <tr><td>Decision trees / classifiers</td><td><input type="radio" name="lk-clf"></td><td><input type="radio" name="lk-clf"></td><td><input type="radio" name="lk-clf"></td><td><input type="radio" name="lk-clf"></td><td><input type="radio" name="lk-clf"></td></tr>
+            <tr><td>Generative AI (text, images, audio)</td><td><input type="radio" name="lk-gen"></td><td><input type="radio" name="lk-gen"></td><td><input type="radio" name="lk-gen"></td><td><input type="radio" name="lk-gen"></td><td><input type="radio" name="lk-gen"></td></tr>
+            <tr><td>Ethical / responsible AI design</td><td><input type="radio" name="lk-eth"></td><td><input type="radio" name="lk-eth"></td><td><input type="radio" name="lk-eth"></td><td><input type="radio" name="lk-eth"></td><td><input type="radio" name="lk-eth"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Where have you encountered AI? <span class="opt">(select all that apply)</span></div>
+      <div class="tag-group" id="tg-encounters">
+        <div class="tag" data-group="encounters">ChatGPT / Claude / Gemini</div>
+        <div class="tag" data-group="encounters">Image generators (DALL-E, Midjourney)</div>
+        <div class="tag" data-group="encounters">Voice assistants (Siri, Alexa)</div>
+        <div class="tag" data-group="encounters">Recommendation feeds (YouTube, TikTok, Spotify)</div>
+        <div class="tag" data-group="encounters">Auto-correct &amp; spell check</div>
+        <div class="tag" data-group="encounters">Video games</div>
+        <div class="tag" data-group="encounters">Face unlock / face recognition</div>
+        <div class="tag" data-group="encounters">Social media filters</div>
+        <div class="tag" data-group="encounters">Self-driving / driver assist</div>
+        <div class="tag" data-group="encounters">Spam or content filters</div>
+        <div class="tag" data-group="encounters">School or learning tools</div>
+        <div class="tag" data-group="encounters">Healthcare or medical apps</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">In your own words, how does machine learning work? (A guess is perfectly fine!)</div>
+      <textarea id="q-ml-explain" placeholder="Your best explanation or honest guess…"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What do you think is the single most important thing AI can do for people today?</div>
+      <textarea id="q-ai-best" placeholder="Your thoughts…"></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(0)">&larr; Back</button>
+      <button class="btn primary" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 — WHAT YOU WANT TO LEARN ABOUT AI
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-2" data-title="AI Goals">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">What You Want to Learn About AI</div>
+        <div class="section-desc">Your curiosity directly shapes what we focus on most.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What do you most want to do with AI this course? <span class="opt">(pick up to 3)</span></div>
+      <div class="tag-group" id="tg-ai-goals">
+        <div class="tag" data-group="ai-goals">Use AI tools effectively in my own life</div>
+        <div class="tag" data-group="ai-goals">Build and train my own AI model</div>
+        <div class="tag" data-group="ai-goals">Understand how AI works under the hood</div>
+        <div class="tag" data-group="ai-goals">Analyze the impact of AI on society</div>
+        <div class="tag" data-group="ai-goals">Apply AI to a real problem I care about</div>
+        <div class="tag" data-group="ai-goals">Create art, music, or stories with AI</div>
+        <div class="tag" data-group="ai-goals">Explore AI ethics and fairness</div>
+        <div class="tag" data-group="ai-goals">Work on robotics or physical computing</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Rank these AI topics by interest — drag to reorder. #1 = most interesting.</div>
+      <div class="rank-group" id="rank-ai">
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">1</span>How AI learns from data (machine learning basics)</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">2</span>How generative AI like ChatGPT works</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">3</span>AI bias, fairness, and who gets affected</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">4</span>AI and jobs / future careers</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">5</span>Environmental impact of AI (energy, resources)</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">6</span>AI in government, law, and policy</div>
+        <div class="rank-row" draggable="true"><span class="rank-handle">⠿</span><span class="rank-num">7</span>AI in healthcare, science, and discovery</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What is one question about AI you really want answered by the end of this course?</div>
+      <textarea id="q-ai-question" placeholder="Ask anything — the more specific or unusual, the better."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Is there a real-world problem you'd love to try to solve with AI? Describe it briefly.</div>
+      <textarea id="q-ai-problem" placeholder="e.g., detecting wildfires early, reducing food waste, improving transit…"></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(1)">&larr; Back</button>
+      <button class="btn primary" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 4 — PYTHON SKILLS
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-3" data-title="Python Skills">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Your Python Skills</div>
+        <div class="section-desc">No judgment — your starting point helps us pace the course right for everyone.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">How much Python have you written before?</div>
+      <div class="radio-group" id="rg-py-exp">
+        <label class="opt-item"><input type="radio" name="py-exp" value="None — first time"> None — this is my first time</label>
+        <label class="opt-item"><input type="radio" name="py-exp" value="A tutorial or two"> I've done a tutorial or two but nothing real</label>
+        <label class="opt-item"><input type="radio" name="py-exp" value="Short scripts"> I can write short scripts (variables, loops, functions)</label>
+        <label class="opt-item"><input type="radio" name="py-exp" value="Small programs"> I've built small programs or used Python in another class</label>
+        <label class="opt-item"><input type="radio" name="py-exp" value="Comfortable / regular"> I'm comfortable with Python and use it regularly</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Rate your confidence with each Python skill:</div>
+      <div class="q-sub">1 = No idea &nbsp;·&nbsp; 3 = I've seen it / kind of understand &nbsp;·&nbsp; 5 = Comfortable using it on my own</div>
+      <div class="likert-wrap">
+        <table class="likert" id="lt-py-skills">
+          <thead><tr><th>Skill</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td>Variables and data types</td><td><input type="radio" name="py-var"></td><td><input type="radio" name="py-var"></td><td><input type="radio" name="py-var"></td><td><input type="radio" name="py-var"></td><td><input type="radio" name="py-var"></td></tr>
+            <tr><td>If / else conditional logic</td><td><input type="radio" name="py-if"></td><td><input type="radio" name="py-if"></td><td><input type="radio" name="py-if"></td><td><input type="radio" name="py-if"></td><td><input type="radio" name="py-if"></td></tr>
+            <tr><td>Loops (for, while)</td><td><input type="radio" name="py-loops"></td><td><input type="radio" name="py-loops"></td><td><input type="radio" name="py-loops"></td><td><input type="radio" name="py-loops"></td><td><input type="radio" name="py-loops"></td></tr>
+            <tr><td>Functions (def)</td><td><input type="radio" name="py-fn"></td><td><input type="radio" name="py-fn"></td><td><input type="radio" name="py-fn"></td><td><input type="radio" name="py-fn"></td><td><input type="radio" name="py-fn"></td></tr>
+            <tr><td>Lists and dictionaries</td><td><input type="radio" name="py-lists"></td><td><input type="radio" name="py-lists"></td><td><input type="radio" name="py-lists"></td><td><input type="radio" name="py-lists"></td><td><input type="radio" name="py-lists"></td></tr>
+            <tr><td>Reading and writing files</td><td><input type="radio" name="py-files"></td><td><input type="radio" name="py-files"></td><td><input type="radio" name="py-files"></td><td><input type="radio" name="py-files"></td><td><input type="radio" name="py-files"></td></tr>
+            <tr><td>Using libraries (import)</td><td><input type="radio" name="py-lib"></td><td><input type="radio" name="py-lib"></td><td><input type="radio" name="py-lib"></td><td><input type="radio" name="py-lib"></td><td><input type="radio" name="py-lib"></td></tr>
+            <tr><td>Debugging your code</td><td><input type="radio" name="py-debug"></td><td><input type="radio" name="py-debug"></td><td><input type="radio" name="py-debug"></td><td><input type="radio" name="py-debug"></td><td><input type="radio" name="py-debug"></td></tr>
+            <tr><td>Object-oriented programming (classes)</td><td><input type="radio" name="py-oop"></td><td><input type="radio" name="py-oop"></td><td><input type="radio" name="py-oop"></td><td><input type="radio" name="py-oop"></td><td><input type="radio" name="py-oop"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Which of these tools or platforms have you used before? <span class="opt">(all that apply)</span></div>
+      <div class="tag-group" id="tg-tools">
+        <div class="tag" data-group="tools">Scratch or block-based coding</div>
+        <div class="tag" data-group="tools">Code.org</div>
+        <div class="tag" data-group="tools">CodeHS</div>
+        <div class="tag" data-group="tools">Jupyter Notebooks</div>
+        <div class="tag" data-group="tools">Google Colab</div>
+        <div class="tag" data-group="tools">Teachable Machine (Google)</div>
+        <div class="tag" data-group="tools">TensorFlow Playground</div>
+        <div class="tag" data-group="tools">Replit</div>
+        <div class="tag" data-group="tools">VS Code</div>
+        <div class="tag" data-group="tools">AP CSP or AP CSA</div>
+        <div class="tag" data-group="tools">None of these</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(2)">&larr; Back</button>
+      <button class="btn primary" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5 — PYTHON GOALS
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-4" data-title="Python Goals">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">What You Want to Learn in Python</div>
+        <div class="section-desc">Tell us what Python topics and projects excite you most.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">How excited are you to learn each of these Python skills?</div>
+      <div class="q-sub">1 = Not really my thing &nbsp;·&nbsp; 5 = I really want to learn this</div>
+      <div class="likert-wrap">
+        <table class="likert" id="lt-py-want">
+          <thead><tr><th>Skill</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td>Build an AI/ML model in Python from scratch</td><td><input type="radio" name="want-ml"></td><td><input type="radio" name="want-ml"></td><td><input type="radio" name="want-ml"></td><td><input type="radio" name="want-ml"></td><td><input type="radio" name="want-ml"></td></tr>
+            <tr><td>Use libraries like scikit-learn, NumPy, pandas</td><td><input type="radio" name="want-libs"></td><td><input type="radio" name="want-libs"></td><td><input type="radio" name="want-libs"></td><td><input type="radio" name="want-libs"></td><td><input type="radio" name="want-libs"></td></tr>
+            <tr><td>Clean and analyze real datasets</td><td><input type="radio" name="want-data"></td><td><input type="radio" name="want-data"></td><td><input type="radio" name="want-data"></td><td><input type="radio" name="want-data"></td><td><input type="radio" name="want-data"></td></tr>
+            <tr><td>Use an AI API (OpenAI, Hugging Face, etc.)</td><td><input type="radio" name="want-api"></td><td><input type="radio" name="want-api"></td><td><input type="radio" name="want-api"></td><td><input type="radio" name="want-api"></td><td><input type="radio" name="want-api"></td></tr>
+            <tr><td>Create charts and data visualizations</td><td><input type="radio" name="want-viz"></td><td><input type="radio" name="want-viz"></td><td><input type="radio" name="want-viz"></td><td><input type="radio" name="want-viz"></td><td><input type="radio" name="want-viz"></td></tr>
+            <tr><td>Build a game or interactive project</td><td><input type="radio" name="want-game"></td><td><input type="radio" name="want-game"></td><td><input type="radio" name="want-game"></td><td><input type="radio" name="want-game"></td><td><input type="radio" name="want-game"></td></tr>
+            <tr><td>Automate something repetitive or boring</td><td><input type="radio" name="want-auto"></td><td><input type="radio" name="want-auto"></td><td><input type="radio" name="want-auto"></td><td><input type="radio" name="want-auto"></td><td><input type="radio" name="want-auto"></td></tr>
+            <tr><td>Work with images or audio in Python</td><td><input type="radio" name="want-media"></td><td><input type="radio" name="want-media"></td><td><input type="radio" name="want-media"></td><td><input type="radio" name="want-media"></td><td><input type="radio" name="want-media"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">How do you prefer to learn coding? <span class="opt">(select all that apply)</span></div>
+      <div class="check-group">
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Step-by-step guided tutorials</label>
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Watching someone code live and explain</label>
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Jumping in and figuring it out by doing</label>
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Pair programming with a classmate</label>
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Working on a project I choose myself</label>
+        <label class="opt-item"><input type="checkbox" data-group="learn-style"> Short challenges and coding puzzles</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What scares you most about learning to code? Be honest — it helps us support you better.</div>
+      <textarea id="q-py-fear" placeholder="No judgment here…"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Is there something specific you'd love to build with Python by the end of this course?</div>
+      <textarea id="q-py-dream" placeholder="Dream big — anything goes."></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(3)">&larr; Back</button>
+      <button class="btn primary" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 6 — COURSE UNITS
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-5" data-title="Course Units">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Course Topics &amp; Units</div>
+        <div class="section-desc">Based on CSTA/AI4K12 standards, here are the major themes of this course. Tell us what sounds most compelling.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">How excited are you about each course unit?</div>
+      <div class="q-sub">1 = Not really my thing &nbsp;·&nbsp; 5 = Can't wait to dig into this</div>
+      <div class="likert-wrap">
+        <table class="likert" id="lt-units">
+          <thead><tr><th>Unit</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Humans &amp; AI</strong> — What makes AI different from human intelligence?</td><td><input type="radio" name="u-humans"></td><td><input type="radio" name="u-humans"></td><td><input type="radio" name="u-humans"></td><td><input type="radio" name="u-humans"></td><td><input type="radio" name="u-humans"></td></tr>
+            <tr><td><strong>Representation &amp; Reasoning</strong> — How do computers represent and process information?</td><td><input type="radio" name="u-repr"></td><td><input type="radio" name="u-repr"></td><td><input type="radio" name="u-repr"></td><td><input type="radio" name="u-repr"></td><td><input type="radio" name="u-repr"></td></tr>
+            <tr><td><strong>Machine Learning</strong> — Training models, data pipelines, classifiers, neural nets</td><td><input type="radio" name="u-ml"></td><td><input type="radio" name="u-ml"></td><td><input type="radio" name="u-ml"></td><td><input type="radio" name="u-ml"></td><td><input type="radio" name="u-ml"></td></tr>
+            <tr><td><strong>Ethical AI Design</strong> — Building AI responsibly: bias, fairness, model cards</td><td><input type="radio" name="u-ethics"></td><td><input type="radio" name="u-ethics"></td><td><input type="radio" name="u-ethics"></td><td><input type="radio" name="u-ethics"></td><td><input type="radio" name="u-ethics"></td></tr>
+            <tr><td><strong>Societal Impacts</strong> — Jobs, privacy, government, environment, culture</td><td><input type="radio" name="u-society"></td><td><input type="radio" name="u-society"></td><td><input type="radio" name="u-society"></td><td><input type="radio" name="u-society"></td><td><input type="radio" name="u-society"></td></tr>
+            <tr><td><strong>Python Foundations</strong> — Variables, loops, functions, data structures</td><td><input type="radio" name="u-pybase"></td><td><input type="radio" name="u-pybase"></td><td><input type="radio" name="u-pybase"></td><td><input type="radio" name="u-pybase"></td><td><input type="radio" name="u-pybase"></td></tr>
+            <tr><td><strong>AI Programming in Python</strong> — Building models with scikit-learn, TensorFlow, APIs</td><td><input type="radio" name="u-pyai"></td><td><input type="radio" name="u-pyai"></td><td><input type="radio" name="u-pyai"></td><td><input type="radio" name="u-pyai"></td><td><input type="radio" name="u-pyai"></td></tr>
+            <tr><td><strong>Capstone Project</strong> — Design and build something real using AI + Python</td><td><input type="radio" name="u-cap"></td><td><input type="radio" name="u-cap"></td><td><input type="radio" name="u-cap"></td><td><input type="radio" name="u-cap"></td><td><input type="radio" name="u-cap"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Which project ideas sound most interesting? <span class="opt">(pick up to 2)</span></div>
+      <div class="tag-group" id="tg-projects">
+        <div class="tag" data-group="projects">Train an image classifier (e.g., Teachable Machine)</div>
+        <div class="tag" data-group="projects">Analyze a dataset and visualize results</div>
+        <div class="tag" data-group="projects">Build a chatbot or text AI app</div>
+        <div class="tag" data-group="projects">Explore AI bias with a real dataset</div>
+        <div class="tag" data-group="projects">Program a game with AI opponents</div>
+        <div class="tag" data-group="projects">Build a recommendation system</div>
+        <div class="tag" data-group="projects">Experiment with a neural network in TensorFlow</div>
+        <div class="tag" data-group="projects">Use AI to generate art or music</div>
+        <div class="tag" data-group="projects">Design an AI solution for a community problem</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Is there a topic, tool, or project NOT listed above that you hope we cover?</div>
+      <textarea id="q-extra-topics" placeholder="Your ideas go here…"></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(4)">&larr; Back</button>
+      <button class="btn primary" onclick="goTo(6)">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 7 — BIG PICTURE
+  ══════════════════════════════════════ -->
+  <section class="section" id="sec-6" data-title="Big Picture">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div>
+        <div class="section-title">Big Picture &amp; Hopes</div>
+        <div class="section-desc">A few final open-ended questions — these matter to us more than any multiple choice answer.</div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Is AI mostly good, mostly harmful, or somewhere in between? Explain your thinking.</div>
+      <textarea id="q-ai-opinion" style="min-height:110px" placeholder="There's no correct answer — just your real view."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">Do you think everyone — not just future programmers — should understand how AI works? Why or why not?</div>
+      <textarea id="q-ai-everyone" style="min-height:110px"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">If you could build one AI system to improve your school, neighborhood, or community, what would it do?</div>
+      <textarea id="q-ai-community" style="min-height:100px"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">How much should humans stay in control when AI makes important decisions (hiring, medical diagnosis, criminal justice)?</div>
+      <div class="slider-outer" style="margin-top:10px">
+        <div class="slider-row">
+          <input type="range" min="1" max="5" value="3" step="1" id="sl-human" oninput="syncSlider('sl-human','sv-human')">
+          <span class="slider-val" id="sv-human">3</span>
+        </div>
+        <div class="slider-labels">
+          <span>AI decides fully</span>
+          <span>Equal partnership</span>
+          <span>Humans decide, AI assists</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What is one thing about AI that worries or concerns you most?</div>
+      <textarea id="q-ai-worry" placeholder="Any concern, big or small."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label">What would make this the best class you've taken? What do you need from a teacher or course to feel supported?</div>
+      <textarea id="q-best-class" style="min-height:110px"></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(5)">&larr; Back</button>
+      <button class="btn primary" onclick="submitSurvey()">Submit survey ✓</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       THANK-YOU SCREEN
+  ══════════════════════════════════════ -->
+  <div class="thankyou" id="thankyou">
+    <div class="ty-card">
+      <div class="ty-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Thank you!</h2>
+      <p>
+        Your responses have been saved to this browser. Your teacher will use this to personalize the course experience.
+        Export your answers below as a readable text file to share or keep for yourself.
+      </p>
+      <div class="ty-actions">
+        <button class="btn export" onclick="exportTxt()">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export my answers (.txt)
+        </button>
+        <button class="btn restart" onclick="restartSurvey()">Start over</button>
+      </div>
+      <p style="margin-top:28px; font-size:12px; color:var(--text3);">
+        Your answers remain saved in this browser until you clear your browser data or click "Start over."
+      </p>
+    </div>
+  </div>
+
+  <div class="footer-note" id="footer-note">
+    Intro to AI &amp; CS — Student Survey &nbsp;·&nbsp; Responses auto-saved locally &nbsp;·&nbsp; No data is sent to any server
+  </div>
+
+</div><!-- /page-wrap -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'ai_cs_survey_v1';
+const TOTAL_SECTIONS = 7;
+let current = 0;
+let surveyData = {};
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  buildPills();
+  initDragRank('rank-ai');
+  setupOptItems();
+  setupTags();
+  loadFromStorage();
+  updateProgress();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   SECTION NAVIGATION
+═══════════════════════════════════════════════════════════ */
+function goTo(n) {
+  collectSection(current);
+  saveToStorage();
+  document.getElementById('sec-'+current).classList.remove('active');
+  current = n;
+  document.getElementById('sec-'+n).classList.add('active');
+  updateProgress();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function updateProgress() {
+  const pct = Math.round((current / TOTAL_SECTIONS) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-text').textContent =
+    current < TOTAL_SECTIONS
+      ? 'Section ' + (current+1) + ' of ' + TOTAL_SECTIONS
+      : 'Complete';
+  const pills = document.querySelectorAll('.sec-pill');
+  pills.forEach((p, i) => {
+    p.classList.remove('active','done');
+    if (i === current) p.classList.add('active');
+    else if (i < current) p.classList.add('done');
+  });
+}
+
+function buildPills() {
+  const nav = document.getElementById('sec-pills');
+  const titles = ['About You','AI Knowledge','AI Goals','Python Skills','Python Goals','Course Units','Big Picture'];
+  titles.forEach((t, i) => {
+    const p = document.createElement('div');
+    p.className = 'sec-pill' + (i===0?' active':'');
+    p.textContent = t;
+    p.onclick = () => goTo(i);
+    nav.appendChild(p);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   OPT ITEMS (radio / checkbox styling)
+═══════════════════════════════════════════════════════════ */
+function setupOptItems() {
+  document.querySelectorAll('.opt-item').forEach(item => {
+    const inp = item.querySelector('input');
+    if (!inp) return;
+    item.addEventListener('click', (e) => {
+      if (e.target === inp) return;
+      inp.click();
+    });
+    inp.addEventListener('change', () => {
+      if (inp.type === 'radio') {
+        document.querySelectorAll('input[name="'+inp.name+'"]').forEach(r => {
+          r.closest('.opt-item') && r.closest('.opt-item').classList.remove('selected');
+        });
+      }
+      item.classList.toggle('selected', inp.checked);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAGS
+═══════════════════════════════════════════════════════════ */
+function setupTags() {
+  document.querySelectorAll('.tag').forEach(tag => {
+    tag.addEventListener('click', () => tag.classList.toggle('selected'));
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SLIDER SYNC
+═══════════════════════════════════════════════════════════ */
+function syncSlider(rangeId, valId) {
+  document.getElementById(valId).textContent = document.getElementById(rangeId).value;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DRAG TO RANK
+═══════════════════════════════════════════════════════════ */
+function initDragRank(groupId) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  let dragging = null;
+
+  group.querySelectorAll('.rank-row').forEach(row => {
+    row.addEventListener('dragstart', e => {
+      dragging = row;
+      setTimeout(() => row.style.opacity = '0.4', 0);
+    });
+    row.addEventListener('dragend', () => {
+      dragging.style.opacity = '1';
+      group.querySelectorAll('.rank-row').forEach(r => r.classList.remove('drag-over'));
+      updateRankNums(groupId);
+      dragging = null;
+    });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      group.querySelectorAll('.rank-row').forEach(r => r.classList.remove('drag-over'));
+      row.classList.add('drag-over');
+      const rect = row.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) group.insertBefore(dragging, row);
+      else group.insertBefore(dragging, row.nextSibling);
+    });
+  });
+}
+
+function updateRankNums(groupId) {
+  document.querySelectorAll('#'+groupId+' .rank-row').forEach((row, i) => {
+    row.querySelector('.rank-num').textContent = i + 1;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DATA COLLECTION
+═══════════════════════════════════════════════════════════ */
+function collectSection(sectionIndex) {
+  const d = surveyData;
+
+  if (sectionIndex === 0) {
+    d.grade = getRadio('grade');
+    d.why_course = getChecked('why');
+    d.ai_word = val('q-ai-word');
+    d.used_ai_before = getRadio('used-ai');
+  }
+  if (sectionIndex === 1) {
+    d.ai_overall_knowledge = val('sl-ai-know');
+    d.ai_concepts = getLikert(['lk-ml','lk-nn','lk-td','lk-bias','lk-llm','lk-cv','lk-clf','lk-gen','lk-eth'],
+      ['Machine learning','Neural networks','Training data','AI bias & fairness','LLMs','Computer vision','Decision trees','Generative AI','Ethical AI']);
+    d.ai_encounters = getTags('encounters');
+    d.ml_explain = val('q-ml-explain');
+    d.ai_most_important = val('q-ai-best');
+  }
+  if (sectionIndex === 2) {
+    d.ai_goals = getTags('ai-goals');
+    d.ai_topic_ranking = getRankOrder('rank-ai');
+    d.ai_question = val('q-ai-question');
+    d.ai_problem = val('q-ai-problem');
+  }
+  if (sectionIndex === 3) {
+    d.python_experience = getRadio('py-exp');
+    d.python_skills = getLikert(['py-var','py-if','py-loops','py-fn','py-lists','py-files','py-lib','py-debug','py-oop'],
+      ['Variables','If/else','Loops','Functions','Lists & dicts','File I/O','Libraries','Debugging','OOP']);
+    d.tools_used = getTags('tools');
+  }
+  if (sectionIndex === 4) {
+    d.python_want = getLikert(['want-ml','want-libs','want-data','want-api','want-viz','want-game','want-auto','want-media'],
+      ['Build AI model','Use ML libraries','Work with data','Use AI API','Data viz','Build game','Automation','Images/audio']);
+    d.learn_style = getChecked('learn-style');
+    d.python_fear = val('q-py-fear');
+    d.python_dream = val('q-py-dream');
+  }
+  if (sectionIndex === 5) {
+    d.unit_excitement = getLikert(['u-humans','u-repr','u-ml','u-ethics','u-society','u-pybase','u-pyai','u-cap'],
+      ['Humans & AI','Representation','Machine Learning','Ethical AI','Societal Impacts','Python Foundations','AI in Python','Capstone']);
+    d.project_interest = getTags('projects');
+    d.extra_topics = val('q-extra-topics');
+  }
+  if (sectionIndex === 6) {
+    d.ai_opinion = val('q-ai-opinion');
+    d.ai_everyone = val('q-ai-everyone');
+    d.ai_community = val('q-ai-community');
+    d.human_control = val('sl-human');
+    d.ai_worry = val('q-ai-worry');
+    d.best_class = val('q-best-class');
+  }
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function getRadio(name) {
+  const el = document.querySelector('input[name="'+name+'"]:checked');
+  return el ? el.value : '';
+}
+function getChecked(group) {
+  const els = document.querySelectorAll('input[data-group="'+group+'"]:checked');
+  return Array.from(els).map(e => e.closest('.opt-item').textContent.trim());
+}
+function getTags(group) {
+  const els = document.querySelectorAll('.tag[data-group="'+group+'"].selected');
+  return Array.from(els).map(e => e.textContent.trim());
+}
+function getLikert(names, labels) {
+  const result = {};
+  names.forEach((name, i) => {
+    const el = document.querySelector('input[name="'+name+'"]:checked');
+    result[labels[i]] = el ? el.value : '';
+  });
+  return result;
+}
+function getRankOrder(groupId) {
+  return Array.from(document.querySelectorAll('#'+groupId+' .rank-row'))
+    .map((r, i) => (i+1) + '. ' + r.textContent.replace(/^[⠿\s\d]+/, '').trim());
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════════════════ */
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: surveyData, section: current, ts: Date.now() }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.data) return;
+    surveyData = saved.data;
+    restoreUI();
+    if (saved.section && saved.section > 0) {
+      current = 0;
+      document.getElementById('resume-banner').classList.add('show');
+    }
+  } catch(e) {}
+}
+
+function restoreUI() {
+  const d = surveyData;
+  // S1
+  if (d.grade) setRadio('grade', d.grade);
+  if (d.why_course) setChecked('why', d.why_course);
+  if (d.ai_word) setVal('q-ai-word', d.ai_word);
+  if (d.used_ai_before) setRadio('used-ai', d.used_ai_before);
+  // S2
+  if (d.ai_overall_knowledge) { setVal('sl-ai-know', d.ai_overall_knowledge); syncSlider('sl-ai-know','sv-ai-know'); }
+  if (d.ai_concepts) restoreLikert(d.ai_concepts, ['lk-ml','lk-nn','lk-td','lk-bias','lk-llm','lk-cv','lk-clf','lk-gen','lk-eth'],
+    ['Machine learning','Neural networks','Training data','AI bias & fairness','LLMs','Computer vision','Decision trees','Generative AI','Ethical AI']);
+  if (d.ai_encounters) setTags('encounters', d.ai_encounters);
+  if (d.ml_explain) setVal('q-ml-explain', d.ml_explain);
+  if (d.ai_most_important) setVal('q-ai-best', d.ai_most_important);
+  // S3
+  if (d.ai_goals) setTags('ai-goals', d.ai_goals);
+  if (d.ai_question) setVal('q-ai-question', d.ai_question);
+  if (d.ai_problem) setVal('q-ai-problem', d.ai_problem);
+  // S4
+  if (d.python_experience) setRadio('py-exp', d.python_experience);
+  if (d.python_skills) restoreLikert(d.python_skills, ['py-var','py-if','py-loops','py-fn','py-lists','py-files','py-lib','py-debug','py-oop'],
+    ['Variables','If/else','Loops','Functions','Lists & dicts','File I/O','Libraries','Debugging','OOP']);
+  if (d.tools_used) setTags('tools', d.tools_used);
+  // S5
+  if (d.python_want) restoreLikert(d.python_want, ['want-ml','want-libs','want-data','want-api','want-viz','want-game','want-auto','want-media'],
+    ['Build AI model','Use ML libraries','Work with data','Use AI API','Data viz','Build game','Automation','Images/audio']);
+  if (d.learn_style) setChecked('learn-style', d.learn_style);
+  if (d.python_fear) setVal('q-py-fear', d.python_fear);
+  if (d.python_dream) setVal('q-py-dream', d.python_dream);
+  // S6
+  if (d.unit_excitement) restoreLikert(d.unit_excitement, ['u-humans','u-repr','u-ml','u-ethics','u-society','u-pybase','u-pyai','u-cap'],
+    ['Humans & AI','Representation','Machine Learning','Ethical AI','Societal Impacts','Python Foundations','AI in Python','Capstone']);
+  if (d.project_interest) setTags('projects', d.project_interest);
+  if (d.extra_topics) setVal('q-extra-topics', d.extra_topics);
+  // S7
+  if (d.ai_opinion) setVal('q-ai-opinion', d.ai_opinion);
+  if (d.ai_everyone) setVal('q-ai-everyone', d.ai_everyone);
+  if (d.ai_community) setVal('q-ai-community', d.ai_community);
+  if (d.human_control) { setVal('sl-human', d.human_control); syncSlider('sl-human','sv-human'); }
+  if (d.ai_worry) setVal('q-ai-worry', d.ai_worry);
+  if (d.best_class) setVal('q-best-class', d.best_class);
+}
+
+function setVal(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.value = value;
+}
+function setRadio(name, value) {
+  const el = document.querySelector('input[name="'+name+'"][value="'+CSS.escape(value)+'"]');
+  if (el) { el.checked = true; el.dispatchEvent(new Event('change')); }
+}
+function setChecked(group, values) {
+  document.querySelectorAll('input[data-group="'+group+'"]').forEach(inp => {
+    const label = inp.closest('.opt-item').textContent.trim();
+    if (values.includes(label)) { inp.checked = true; inp.dispatchEvent(new Event('change')); }
+  });
+}
+function setTags(group, values) {
+  document.querySelectorAll('.tag[data-group="'+group+'"]').forEach(tag => {
+    if (values.includes(tag.textContent.trim())) tag.classList.add('selected');
+  });
+}
+function restoreLikert(data, names, labels) {
+  names.forEach((name, i) => {
+    const v = data[labels[i]];
+    if (v) {
+      const inputs = document.querySelectorAll('input[name="'+name+'"]');
+      const idx = parseInt(v) - 1;
+      if (inputs[idx]) inputs[idx].checked = true;
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SUBMIT
+═══════════════════════════════════════════════════════════ */
+function submitSurvey() {
+  collectSection(6);
+  surveyData.submitted_at = new Date().toLocaleString();
+  saveToStorage();
+  document.getElementById('sec-6').classList.remove('active');
+  document.getElementById('thankyou').classList.add('active');
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-pct').textContent = '100%';
+  document.getElementById('prog-text').textContent = 'Complete';
+  document.querySelectorAll('.sec-pill').forEach(p => { p.classList.remove('active'); p.classList.add('done'); });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EXPORT AS .TXT
+═══════════════════════════════════════════════════════════ */
+function exportTxt() {
+  const d = surveyData;
+  const hr  = '─'.repeat(60);
+  const hr2 = '═'.repeat(60);
+  const lines = [];
+
+  const h = (t) => { lines.push(''); lines.push(hr2); lines.push('  ' + t.toUpperCase()); lines.push(hr2); };
+  const sub = (t) => { lines.push(''); lines.push('  ▸ ' + t); lines.push('  ' + '─'.repeat(t.length + 4)); };
+  const qa = (q, a) => {
+    lines.push('');
+    lines.push('  Q: ' + q);
+    if (Array.isArray(a) && a.length) {
+      a.forEach(item => lines.push('     • ' + item));
+    } else if (typeof a === 'object' && a !== null) {
+      Object.entries(a).forEach(([k, v]) => lines.push('     ' + k + ': ' + (v || '(not answered)')));
+    } else {
+      lines.push('     ' + (a || '(not answered)'));
+    }
+  };
+
+  lines.push(hr2);
+  lines.push('  INTRO TO AI & COMPUTER SCIENCE — STUDENT SURVEY');
+  lines.push('  Submitted: ' + (d.submitted_at || 'Unknown'));
+  lines.push(hr2);
+
+  h('Section 1 — About You');
+  qa('Grade', d.grade);
+  qa('Why I chose this course', d.why_course);
+  qa('First word that comes to mind about AI', d.ai_word);
+  qa('Have I used AI tools before?', d.used_ai_before);
+
+  h('Section 2 — What I Know About AI');
+  qa('Overall AI knowledge (1–5)', d.ai_overall_knowledge);
+  sub('Familiarity with AI concepts (1–5)');
+  if (d.ai_concepts) Object.entries(d.ai_concepts).forEach(([k,v]) => lines.push('     ' + k.padEnd(32) + (v || '–')));
+  qa('Places I have encountered AI', d.ai_encounters);
+  qa('How I think machine learning works', d.ml_explain);
+  qa('Most important thing AI can do today', d.ai_most_important);
+
+  h('Section 3 — What I Want to Learn About AI');
+  qa('What I most want to do with AI', d.ai_goals);
+  if (d.ai_topic_ranking && d.ai_topic_ranking.length) {
+    lines.push('');
+    lines.push('  Q: AI topic interest ranking (1 = most interested)');
+    d.ai_topic_ranking.forEach(r => lines.push('     ' + r));
+  }
+  qa('One question I really want answered', d.ai_question);
+  qa('Real-world problem I want to solve with AI', d.ai_problem);
+
+  h('Section 4 — My Python Skills');
+  qa('Python experience level', d.python_experience);
+  sub('Python skill confidence ratings (1–5)');
+  if (d.python_skills) Object.entries(d.python_skills).forEach(([k,v]) => lines.push('     ' + k.padEnd(22) + (v || '–')));
+  qa('Tools / platforms I have used', d.tools_used);
+
+  h('Section 5 — What I Want to Learn in Python');
+  sub('Excitement level for Python skills (1–5)');
+  if (d.python_want) Object.entries(d.python_want).forEach(([k,v]) => lines.push('     ' + k.padEnd(24) + (v || '–')));
+  qa('How I prefer to learn coding', d.learn_style);
+  qa('What scares me about coding', d.python_fear);
+  qa('What I dream of building with Python', d.python_dream);
+
+  h('Section 6 — Course Topics & Units');
+  sub('Excitement for each unit (1–5)');
+  if (d.unit_excitement) Object.entries(d.unit_excitement).forEach(([k,v]) => lines.push('     ' + k.padEnd(24) + (v || '–')));
+  qa('Project ideas that interest me most', d.project_interest);
+  qa('Topics / tools I hope we cover that weren\'t listed', d.extra_topics);
+
+  h('Section 7 — Big Picture & Hopes');
+  qa('Is AI mostly good or harmful?', d.ai_opinion);
+  qa('Should everyone understand how AI works?', d.ai_everyone);
+  qa('AI system I\'d build for my community', d.ai_community);
+  qa('How much human control in AI decisions? (1=AI fully, 5=Human fully)', d.human_control);
+  qa('What worries me most about AI', d.ai_worry);
+  qa('What would make this the best class?', d.best_class);
+
+  lines.push('');
+  lines.push(hr2);
+  lines.push('  END OF SURVEY RESPONSES');
+  lines.push(hr2);
+  lines.push('');
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ai_cs_survey_responses.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESTART
+═══════════════════════════════════════════════════════════ */
+function restartSurvey() {
+  if (!confirm('This will clear all your saved answers. Are you sure?')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  location.reload();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTO-SAVE on input
+═══════════════════════════════════════════════════════════ */
+let saveTimer;
+document.addEventListener('input', () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { collectSection(current); saveToStorage(); }, 800);
+});
+document.addEventListener('change', () => {
+  collectSection(current);
+  saveToStorage();
+});
+</script>
+</body>
+</html>
